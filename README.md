@@ -2,6 +2,7 @@
 
 **The simple way to build RAG + MCP + LLM pipelines. A clean alternative to LangChain.**
 
+[![PyPI](https://img.shields.io/pypi/v/flowmcp)](https://pypi.org/project/flowmcp/)
 [![CI](https://github.com/SreejaPasula/flowmcp/actions/workflows/ci.yml/badge.svg)](https://github.com/SreejaPasula/flowmcp/actions)
 [![codecov](https://codecov.io/gh/SreejaPasula/flowmcp/branch/main/graph/badge.svg)](https://codecov.io/gh/SreejaPasula/flowmcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -61,6 +62,43 @@ are not processed. This convenience method does not use a provider-side batch
 API or offer batch pricing. Existing `ask(question)` calls remain supported;
 `ask(question, top_k=5)` can also customize retrieval for one question.
 
+### Reusable prompt templates
+
+```python
+pipeline.set_template(
+    "Answer using this evidence: {context}\n\nQuestion: {query}"
+)
+answer = pipeline.ask("What is the refund policy?")
+# The same template also applies to await pipeline.aask(...).
+```
+
+`{query}` contains the current question and `{context}` contains retrieved chunks
+joined by blank lines (or an empty string when no documents are available).
+Templates may use either placeholder; a query-only template is supported.
+Use `{{` and `}}` for literal braces, such as JSON examples. Unknown fields,
+attribute/index lookups, format specifications, and conversions are rejected
+when setting the template. An invalid replacement leaves the previous template
+intact. If MCP tools return results, these are appended after the rendered
+prompt. Without a template, existing prompt construction is unchanged.
+
+### Configure document chunks
+
+```python
+from flowmcp import RAG
+
+rag = RAG("./docs", chunk_size=500, chunk_overlap=50)
+# Disable overlap explicitly:
+rag = RAG("./docs", chunk_size=200, chunk_overlap=0)
+```
+
+Fixed chunks count whitespace-separated **words**, not characters or tokens.
+The defaults preserve the existing 500-word chunks with 50-word overlap.
+Choose a positive integer `chunk_size` and an integer `chunk_overlap` with
+`0 <= chunk_overlap < chunk_size`; invalid settings fail before documents are
+read or embeddings are loaded. Settings apply to text, files, directories,
+and URLs. With `chunk_strategy="markdown"`, heading sections remain intact;
+size and overlap apply only to the fallback when no headings are present.
+
 ### Java
 
 ```xml
@@ -87,7 +125,7 @@ String answer = pipeline.ask("What is our refund policy?");
 | Provider | Python | Java |
 |---|---|---|
 | OpenAI | ✅ | ✅ |
-| Anthropic | ✅ | 🚧 |
+| Anthropic | ✅ | ✅ |
 | Ollama (local) | ✅ | ✅ |
 | Gemini | ✅ | 🚧 |
 
