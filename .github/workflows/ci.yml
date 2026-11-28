@@ -20,7 +20,10 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev]" flake8
+        working-directory: python
+      - name: Lint with flake8
+        run: flake8 flowmcp/ --max-line-length=100 --extend-ignore=E203
         working-directory: python
       - name: Run tests with coverage
         run: pytest tests/ --cov=flowmcp --cov-report=xml --cov-report=term-missing
