@@ -43,6 +43,13 @@ jobs:
         with:
           subject-path: python/dist/*
 
+      - name: Sign release artifacts with Sigstore
+        uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9 # v3.5.0
+        with:
+          inputs: >-
+            python/dist/*.tar.gz
+            python/dist/*.whl
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -53,6 +60,7 @@ jobs:
             --generate-notes \
             --verify-tag \
           || gh release upload "${GITHUB_REF_NAME}" python/dist/* --clobber
+          gh release upload "${GITHUB_REF_NAME}" python/dist/*.sigstore.json --clobber 2>/dev/null || true
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
