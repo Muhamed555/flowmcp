@@ -7,6 +7,7 @@
 [![codecov](https://codecov.io/gh/SreejaPasula/flowmcp/branch/main/graph/badge.svg)](https://codecov.io/gh/SreejaPasula/flowmcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16997/badge)](https://www.bestpractices.dev/projects/16997)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/SreejaPasula/flowmcp/badge)](https://scorecard.dev/viewer/?uri=github.com/SreejaPasula/flowmcp)
 
 ---
 
