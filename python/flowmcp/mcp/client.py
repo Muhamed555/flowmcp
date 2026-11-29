@@ -63,18 +63,3 @@ class MCPServer:
         # Contributors: add real MCP server communication here
         # See: https://modelcontextprotocol.io/docs
         return None
-
-
-class MCPServer:
-    """
-    Represents a connection to a single MCP server.
-    Contributors: implement specific MCP server integrations here.
-    """
-
-    def __init__(self, name: str):
-        self.name = name
-
-    def execute(self, query: str) -> Optional[str]:
-        # Contributors: add real MCP server communication here
-        # See: https://modelcontextprotocol.io/docs
-        return None
