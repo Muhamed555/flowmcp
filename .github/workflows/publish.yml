@@ -62,6 +62,9 @@ jobs:
           || gh release upload "${GITHUB_REF_NAME}" python/dist/* --clobber
           gh release upload "${GITHUB_REF_NAME}" python/dist/*.sigstore.json --clobber 2>/dev/null || true
 
+      - name: Remove sigstore bundles before PyPI upload
+        run: rm -f python/dist/*.sigstore.json
+
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:
