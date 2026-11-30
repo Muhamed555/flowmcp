@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flowmcp-pipeline"
-version = "0.1.0"
+version = "0.2.0"
 description = "Simple RAG + MCP + LLM pipeline framework — a clean alternative to LangChain"
 license = { text = "MIT" }
 authors = [{ name = "SreejaPasula", email = "sreejap974@gmail.com" }]
