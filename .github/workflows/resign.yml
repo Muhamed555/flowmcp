@@ -1,0 +1,42 @@
+name: Re-sign v0.1.0 Release
+
+on:
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  resign:
+    name: Download, sign, re-upload v0.1.0
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+      - name: Download v0.1.0 artifacts from PyPI
+        run: |
+          pip download flowmcp-pipeline==0.1.0 \
+            --no-deps --dest dist/ \
+            --python-version 3.9 \
+            --only-binary :all:
+          # Also get the sdist
+          pip download flowmcp-pipeline==0.1.0 \
+            --no-deps --dest dist/ \
+            --no-binary :all: || true
+          ls dist/
+
+      - name: Sign artifacts with Sigstore
+        uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9 # v3.5.0
+        with:
+          inputs: >-
+            dist/*.whl
+            dist/*.tar.gz
+
+      - name: Re-upload signed artifacts to v0.1.0 release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload v0.1.0 dist/*.sigstore.json --clobber \
+            --repo ${{ github.repository }}
+          echo "✅ Sigstore bundles uploaded to v0.1.0 release"
