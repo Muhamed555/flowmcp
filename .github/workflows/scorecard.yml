@@ -13,6 +13,11 @@ jobs:
   analysis:
     name: Scorecard analysis
     runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      id-token: write
+      contents: read
+      actions: read
 
     steps:
       - name: Checkout code
@@ -20,30 +25,21 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install Scorecard
-        env:
-          GITHUB_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          VERSION=$(curl -s -H "Authorization: token ${GITHUB_AUTH_TOKEN}" https://api.github.com/repos/ossf/scorecard/releases/latest | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'])")
-          VER_NUM="${VERSION#v}"
-          curl -sSLO "https://github.com/ossf/scorecard/releases/download/${VERSION}/scorecard_${VER_NUM}_linux_amd64.tar.gz"
-          tar -xzf "scorecard_${VER_NUM}_linux_amd64.tar.gz"
-          BINARY=$(tar -tzf "scorecard_${VER_NUM}_linux_amd64.tar.gz" | grep -v '/$' | grep scorecard | head -1)
-          chmod +x "${BINARY}"
-          mv "${BINARY}" scorecard_bin
+      - name: Run analysis
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
 
-      - name: Run Scorecard
-        env:
-          GITHUB_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          ./scorecard_bin \
-            --repo=github.com/SreejaPasula/flowmcp \
-            --format=json \
-            --show-details \
-            2>&1 | tee scorecard-results.json
-
-      - name: Upload results
+      - name: Upload artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: scorecard-results
-          path: scorecard-results.json
+          path: results.sarif
+          retention-days: 5
+
+      - name: Upload to code scanning
+        uses: github/codeql-action/upload-sarif@45775bd8235c68ba998cffa5171334d58593da47 # v3
+        with:
+          sarif_file: results.sarif

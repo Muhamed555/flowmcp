@@ -9,7 +9,7 @@ import urllib.error
 DEFAULT_MAX_RETRIES = 3
 DEFAULT_RETRY_DELAY = 1.0
 
-_RETRYABLE_STATUS_CODES = frozenset({429, 503, 504})
+_RETRYABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504, 529})  # 529: Anthropic overloaded
 # Provider SDKs (openai, anthropic) raise these without an HTTP status code.
 _RETRYABLE_ERROR_NAMES = frozenset({"APIConnectionError", "APITimeoutError"})
 # Set while a retry wrapper is running so nested wrapped calls (for example an
@@ -30,7 +30,7 @@ def _status_code(exc: BaseException):
 
 
 def is_retryable(exc: BaseException) -> bool:
-    """True for transient failures: HTTP 429/503/504, connection errors, timeouts.
+    """True for transient failures: HTTP 429/500/502/503/504/529, connection errors, timeouts.
 
     Anything else (auth errors, bad requests, programming errors) is not retried.
     """
@@ -141,7 +141,7 @@ class LLM:
         "ollama/llama3"
         "gemini/gemini-pro"
 
-    Transient errors (HTTP 429/503/504, connection errors, timeouts) are retried
+    Transient errors (HTTP 429/500/502/503/504/529, connection errors, timeouts) are retried
     with exponential backoff; pass ``max_retries=`` and ``retry_delay=`` to tune.
     """
 

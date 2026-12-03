@@ -32,7 +32,7 @@ class OpenAICompatClient(LLMBase):
         except ImportError:
             raise ImportError("Install openai: pip install openai")
 
-        self.client = OpenAI(base_url=self.base_url, api_key=self.api_key)
+        self.client = OpenAI(base_url=self.base_url, api_key=self.api_key, max_retries=0)
 
     def _record_usage(self, response) -> None:
         usage = getattr(response, "usage", None)
@@ -57,10 +57,13 @@ class OpenAICompatClient(LLMBase):
         except ImportError:
             raise ImportError("Install openai: pip install openai")
 
-        client = AsyncOpenAI(base_url=self.base_url, api_key=self.api_key)
-        response = await client.chat.completions.create(
-            model=self.model,
-            messages=[{"role": "user", "content": prompt}],
-        )
-        self._record_usage(response)
-        return response.choices[0].message.content
+        client = AsyncOpenAI(base_url=self.base_url, api_key=self.api_key, max_retries=0)
+        try:
+            response = await client.chat.completions.create(
+                model=self.model,
+                messages=[{"role": "user", "content": prompt}],
+            )
+            self._record_usage(response)
+            return response.choices[0].message.content
+        finally:
+            await client.close()

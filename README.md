@@ -2,10 +2,12 @@
 
 **The simple way to build RAG + MCP + LLM pipelines. A clean alternative to LangChain.**
 
+[![PyPI](https://img.shields.io/pypi/v/flowmcp-pipeline)](https://pypi.org/project/flowmcp-pipeline/)
 [![CI](https://github.com/SreejaPasula/flowmcp/actions/workflows/ci.yml/badge.svg)](https://github.com/SreejaPasula/flowmcp/actions)
 [![codecov](https://codecov.io/gh/SreejaPasula/flowmcp/branch/main/graph/badge.svg)](https://codecov.io/gh/SreejaPasula/flowmcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16997/badge)](https://www.bestpractices.dev/projects/16997)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/SreejaPasula/flowmcp/badge)](https://scorecard.dev/viewer/?uri=github.com/SreejaPasula/flowmcp)
 
 ---
 
@@ -25,11 +27,11 @@ LangChain does this but needs hundreds of lines of setup. **flowmcp does it in 5
 ### Python
 
 ```bash
-pip install flowmcp
-pip install flowmcp[openai]    # for OpenAI
-pip install flowmcp[anthropic] # for Anthropic
-pip install flowmcp[gemini]    # for Gemini
-pip install flowmcp[pdf]       # for PDF document loading
+pip install flowmcp-pipeline
+pip install flowmcp-pipeline[openai]    # for OpenAI
+pip install flowmcp-pipeline[anthropic] # for Anthropic
+pip install flowmcp-pipeline[gemini]    # for Gemini
+pip install flowmcp-pipeline[pdf]       # for PDF document loading
 ```
 
 ```python
@@ -82,7 +84,7 @@ prompt. Without a template, existing prompt construction is unchanged.
 
 ### Automatic retries
 
-LLM calls that fail with a transient error (HTTP 429, 503, 504, a connection
+LLM calls that fail with a transient error (HTTP 429, 500, 502, 503, 504, 529, a connection
 error, or a timeout) are retried with exponential backoff. Auth errors and
 other 4xx responses are raised immediately.
 
@@ -95,6 +97,24 @@ llm = LLM.from_string("openai/gpt-4o-mini", max_retries=5, retry_delay=0.5)
 
 The wait before retry `n` (starting at 0) is `retry_delay * 2**n` seconds.
 Set `max_retries=0` to turn retries off.
+
+### Configure document chunks
+
+```python
+from flowmcp import RAG
+
+rag = RAG("./docs", chunk_size=500, chunk_overlap=50)
+# Disable overlap explicitly:
+rag = RAG("./docs", chunk_size=200, chunk_overlap=0)
+```
+
+Fixed chunks count whitespace-separated **words**, not characters or tokens.
+The defaults preserve the existing 500-word chunks with 50-word overlap.
+Choose a positive integer `chunk_size` and an integer `chunk_overlap` with
+`0 <= chunk_overlap < chunk_size`; invalid settings fail before documents are
+read or embeddings are loaded. Settings apply to text, files, directories,
+and URLs. With `chunk_strategy="markdown"`, heading sections remain intact;
+size and overlap apply only to the fallback when no headings are present.
 
 ### Java
 
@@ -122,7 +142,7 @@ String answer = pipeline.ask("What is our refund policy?");
 | Provider | Python | Java |
 |---|---|---|
 | OpenAI | ✅ | ✅ |
-| Anthropic | ✅ | 🚧 |
+| Anthropic | ✅ | ✅ |
 | Ollama (local) | ✅ | ✅ |
 | Gemini | ✅ | 🚧 |
 
