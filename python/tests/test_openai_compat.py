@@ -144,7 +144,6 @@ def test_openai_compat_acomplete_and_usage():
             "local-model",
             base_url="http://localhost:1234/v1",
             api_key="none",
-            max_retries=0,
         )
         result = asyncio.run(client.acomplete("Ping"))
 
